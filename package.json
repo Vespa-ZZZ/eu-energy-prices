@@ -1,0 +1,16 @@
+{
+  "name": "eu-energy-prices",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Eurostat electricity and gas prices for household and non-household consumers, including price components (network costs, taxes, levies).",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test test/eurostat.test.js test/run.test.js"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "apify": "^3.2.6"
+  }
+}

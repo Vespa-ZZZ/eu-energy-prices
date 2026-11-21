@@ -1,0 +1,123 @@
+{
+    "title": "EU energy prices",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "datasets": {
+            "title": "Datasets",
+            "type": "array",
+            "editor": "select",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "nrg_pc_205",
+                    "nrg_pc_204",
+                    "nrg_pc_203",
+                    "nrg_pc_202",
+                    "nrg_pc_205_c",
+                    "nrg_pc_204_c",
+                    "nrg_pc_203_c",
+                    "nrg_pc_202_c"
+                ],
+                "enumTitles": [
+                    "Electricity, non-household (half-yearly prices)",
+                    "Electricity, household (half-yearly prices)",
+                    "Gas, non-household (half-yearly prices)",
+                    "Gas, household (half-yearly prices)",
+                    "Electricity, non-household — price components (yearly)",
+                    "Electricity, household — price components (yearly)",
+                    "Gas, non-household — price components (yearly)",
+                    "Gas, household — price components (yearly)"
+                ]
+            },
+            "prefill": [
+                "nrg_pc_205"
+            ],
+            "default": [
+                "nrg_pc_205"
+            ],
+            "description": "Eurostat datasets to fetch. Price datasets are half-yearly (periods like 2025-S1) with tax levels; component datasets are yearly and split the price into energy & supply, network costs, taxes, levies and VAT."
+        },
+        "countries": {
+            "title": "Countries",
+            "type": "array",
+            "editor": "stringList",
+            "prefill": [
+                "DE",
+                "FR",
+                "IT",
+                "ES"
+            ],
+            "description": "Eurostat country codes (EU members and others reported, e.g. DE, FR, IT, ES, NL, PL, EL for Greece, EU27_2020 for the EU average). Leave empty for all."
+        },
+        "since": {
+            "title": "From period",
+            "type": "string",
+            "editor": "textfield",
+            "pattern": "^[0-9]{4}(-S[12])?$",
+            "prefill": "2023",
+            "description": "YYYY or YYYY-S1/S2 (inclusive)."
+        },
+        "until": {
+            "title": "To period",
+            "type": "string",
+            "editor": "textfield",
+            "pattern": "^[0-9]{4}(-S[12])?$",
+            "description": "YYYY or YYYY-S1/S2 (inclusive). Leave empty for the latest."
+        },
+        "nrg_cons": {
+            "title": "Consumption bands",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Optional Eurostat band codes, e.g. TOT_KWH (all bands), KWH2500-4999 (household band DC), MWH500-1999 (business band IC), GJ20-199 (household gas band D2). Leave empty for all."
+        },
+        "currency": {
+            "title": "Currencies",
+            "type": "array",
+            "editor": "stringList",
+            "prefill": [
+                "EUR"
+            ],
+            "description": "EUR, NAC (national currency) or PPS (purchasing power standard). Leave empty for all."
+        },
+        "tax": {
+            "title": "Tax level (price datasets)",
+            "type": "array",
+            "editor": "stringList",
+            "description": "X_TAX (excluding taxes and levies), X_VAT (excluding VAT and recoverable taxes), I_TAX (all taxes included). Ignored for component datasets."
+        },
+        "nrg_prc": {
+            "title": "Price components (component datasets)",
+            "type": "array",
+            "editor": "stringList",
+            "description": "e.g. NRG_SUP (energy and supply), NETC (network costs), TAX_FEE_LEV_CHRG (taxes, fees, levies and charges), VAT. Ignored for price datasets."
+        },
+        "unit": {
+            "title": "Units",
+            "type": "array",
+            "editor": "stringList",
+            "description": "KWH, or for gas GJ_GCV (gigajoule, gross calorific value). Applies to price datasets and gas component datasets (electricity component datasets have no unit dimension; the filter is ignored there)."
+        },
+        "includeEmpty": {
+            "title": "Include empty cells",
+            "type": "boolean",
+            "default": false,
+            "description": "Also output cells that have no value but carry a Eurostat flag (e.g. c = confidential)."
+        },
+        "maxItems": {
+            "title": "Max rows",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "default": 100000,
+            "description": "Maximum number of rows to output."
+        },
+        "requestIntervalMs": {
+            "title": "Delay between requests (ms)",
+            "type": "integer",
+            "minimum": 2000,
+            "default": 2000,
+            "description": "Pause between API requests."
+        }
+    }
+}

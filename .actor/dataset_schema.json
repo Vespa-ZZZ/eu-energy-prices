@@ -1,0 +1,66 @@
+{
+    "actorSpecification": 1,
+    "views": {
+        "overview": {
+            "title": "Overview",
+            "transformation": {
+                "fields": [
+                    "dataset",
+                    "energy",
+                    "consumer",
+                    "geo",
+                    "period",
+                    "consumptionBand",
+                    "tax",
+                    "component",
+                    "currency",
+                    "unit",
+                    "value",
+                    "flag"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "dataset": {
+                        "label": "Dataset"
+                    },
+                    "energy": {
+                        "label": "Energy"
+                    },
+                    "consumer": {
+                        "label": "Consumer"
+                    },
+                    "geo": {
+                        "label": "Country"
+                    },
+                    "period": {
+                        "label": "Period"
+                    },
+                    "consumptionBand": {
+                        "label": "Band"
+                    },
+                    "tax": {
+                        "label": "Tax level"
+                    },
+                    "component": {
+                        "label": "Component"
+                    },
+                    "currency": {
+                        "label": "Currency"
+                    },
+                    "unit": {
+                        "label": "Unit"
+                    },
+                    "value": {
+                        "label": "Price per unit",
+                        "format": "number"
+                    },
+                    "flag": {
+                        "label": "Flag"
+                    }
+                }
+            }
+        }
+    }
+}
