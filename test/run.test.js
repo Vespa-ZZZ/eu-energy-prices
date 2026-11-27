@@ -5,7 +5,7 @@ import { run } from '../src/run.js';
 
 const fx = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 
-async function exec(input, respond) {
+async function exec(input, respond, configureActor) {
     const records = [];
     const lifecycle = [];
     const requests = [];
@@ -20,6 +20,7 @@ async function exec(input, respond) {
     };
     const log = { info() {}, warning() {}, error() {} };
     const fetchImpl = async (url) => { requests.push(new URL(url)); return respond(new URL(url)); };
+    configureActor?.(actor, records);
     await run({ actor, log, fetchImpl, sleep: async () => {} });
     return { records, lifecycle, requests, summary: values.get('RUN_SUMMARY') };
 }
@@ -73,4 +74,24 @@ test('unit filter is not sent to electricity component datasets', async () => {
     assert.deepEqual(r.lifecycle, ['exit']);
     assert.equal(r.requests[0].searchParams.get('unit'), null);
     assert.equal(r.requests[1].searchParams.get('unit'), 'KWH');
+});
+
+test('prechecks the dataset item budget and allows non-PPE output', async () => {
+    for (const [isPayPerEvent, budget] of [[true, 1], [true, 0], [false, 0]]) {
+        const configureActor = (actor, records) => {
+            actor.getChargingManager = () => ({
+                getPricingInfo: () => ({ isPayPerEvent }),
+                calculateMaxEventChargeCountWithinLimit(event) {
+                    assert.equal(event, 'apify-default-dataset-item');
+                    return budget - records.length;
+                },
+            });
+        };
+        const input = { datasets: ['nrg_pc_205_c'], countries: ['DE'], maxItems: 3 };
+        const result = await exec(input, () => new Response(fx('nrg_pc_205_c-DE-2024.json')), configureActor);
+        assert.deepEqual(result.lifecycle, ['exit']);
+        assert.equal(result.records.length, isPayPerEvent ? budget : 3);
+        assert.equal(result.summary.pushed, result.records.length);
+        assert.equal(result.summary.stopReason, isPayPerEvent ? 'spendingLimit' : undefined);
+    }
 });

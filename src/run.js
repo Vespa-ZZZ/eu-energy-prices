@@ -1,4 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises';
+import { pushDataWithinLimit } from './charging.js';
 import {
     DATASETS, FILTER_DIMENSIONS, SOURCE, apiError, buildUrl, datasetDimensions, flatten, sanitize,
 } from './eurostat.js';
@@ -80,6 +81,7 @@ export async function run({ actor, log, fetchImpl = fetch, sleep = delay }) {
 
         const get = makeFetcher({ fetchImpl, sleep, intervalMs, log });
         let pushed = 0;
+        let limitReached = false;
         for (const { dataset, url } of urls) {
             if (pushed >= maxItems) break;
             const { rows, label, updated } = flatten(await get(url));
@@ -93,12 +95,21 @@ export async function run({ actor, log, fetchImpl = fetch, sleep = delay }) {
                 });
                 if (pushed + out.length >= maxItems) break;
             }
-            for (let i = 0; i < out.length; i += BATCH) await actor.pushData(out.slice(i, i + BATCH));
-            pushed += out.length;
-            log.info(`${dataset}: ${out.length} rows`);
+            let saved = 0;
+            for (let i = 0; i < out.length; i += BATCH) {
+                const batch = out.slice(i, i + BATCH);
+                const result = await pushDataWithinLimit(actor, batch);
+                limitReached = result?.eventChargeLimitReached === true;
+                saved += limitReached ? result.chargedCount : batch.length;
+                if (limitReached) break;
+            }
+            pushed += saved;
+            log.info(`${dataset}: ${saved} rows`);
+            if (limitReached) break;
         }
-        await actor.setValue('RUN_SUMMARY', { datasets, pushed });
-        if (pushed === 0) log.warning('No observations matched. Check countries, periods and filters.');
+        await actor.setValue('RUN_SUMMARY', { datasets, pushed, ...(limitReached && { stopReason: 'spendingLimit' }) });
+        if (limitReached) log.warning('Pay-per-event charge limit reached. Stopping dataset output.');
+        else if (pushed === 0) log.warning('No observations matched. Check countries, periods and filters.');
         log.info(`Done. Pushed ${pushed} rows.`);
         await actor.exit();
     } catch (err) {
